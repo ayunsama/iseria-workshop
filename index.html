@@ -2,96 +2,340 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>伊瑟利亚创意工坊（Git 静态托管版）</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>伊瑟利亚创意工坊 · 古卷藏经阁</title>
 <style>
   :root{
-    --bg:#f4f1ea; --card:#ffffff; --ink:#1a1b1c; --sub:#6b7280;
-    --accent:#8a6a3b; --accent-soft:#f0e4d0; --line:#e4e3dd;
-    --ok:#3f9e4d; --warn:#b9770e; --err:#c0392b;
+    --bg:#f4ede0;
+    --bg-deep:#eae0ce;
+    --card:#fffcf6;
+    --ink:#261c12;
+    --sub:#6e5b45;
+    --accent:#8c5a2b;
+    --accent-hi:#b8863b;
+    --accent-soft:#f3e6cf;
+    --line:#dfd1b8;
+    --ok:#277a45;
+    --ok-bg:#e1f3e7;
+    --warn:#a86414;
+    --warn-bg:#fbefd9;
+    --err:#a62c24;
+    --err-bg:#f8e2df;
+    --shadow:0 4px 18px rgba(58,38,14,.08);
+    --shadow-hi:0 12px 28px rgba(58,38,14,.14);
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:var(--bg);color:var(--ink);font-family:'Roboto','PingFang SC','Segoe UI',Arial,sans-serif;font-size:14px;line-height:1.55}
-  header{background:linear-gradient(135deg,#2c2115,#4a3a22);color:#f5ead6;padding:18px 22px;position:relative}
-  header h1{font-size:20px;font-weight:700;letter-spacing:1px}
-  header p{font-size:12.5px;opacity:.85;margin-top:2px}
-  #close-workshop{position:absolute;top:12px;right:14px;background:rgba(255,255,255,.14);color:#f5ead6;border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:6px 12px;font-size:12.5px;cursor:pointer}
-  #close-workshop:hover{background:rgba(255,255,255,.26)}
-  nav{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
-  nav button{background:rgba(255,255,255,.12);color:#f5ead6;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:7px 16px;font-size:13.5px;cursor:pointer}
-  nav button.active{background:#c9a24b;color:#241a0d;border-color:#c9a24b;font-weight:600}
-  main{max-width:980px;margin:0 auto;padding:20px 16px 68px}
+  body{
+    background:
+      radial-gradient(circle at 12% 0%, rgba(201,162,75,.14), transparent 36%),
+      radial-gradient(circle at 88% 12%, rgba(140,90,43,.10), transparent 40%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'PingFang SC','Microsoft YaHei','Segoe UI',system-ui,sans-serif;
+    font-size:14px;
+    line-height:1.6;
+    min-height:100vh;
+  }
+
+  /* 顶部古卷横幅 */
+  header{
+    background:linear-gradient(135deg,#24180d 0%,#3e2b18 52%,#2e1f11 100%);
+    color:#f7ecd8;
+    padding:18px 22px 14px;
+    position:sticky;
+    top:0;
+    z-index:20;
+    box-shadow:0 4px 20px rgba(20,12,5,.32);
+  }
+  header::after{
+    content:'';
+    position:absolute;left:0;right:0;bottom:0;height:3px;
+    background:linear-gradient(90deg,#7c5522,#e7c57c 35%,#f7e5b7 50%,#e7c57c 65%,#7c5522);
+  }
+  .hd-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .hd-brand h1{
+    font-family:'Songti SC','Noto Serif SC','STSong',Georgia,serif;
+    font-size:21px;font-weight:800;letter-spacing:1.4px;
+    color:#fbe8be;display:flex;align-items:center;gap:8px;
+  }
+  .hd-brand p{font-size:12.5px;color:#d6c4a5;margin-top:3px}
+  .hd-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .conn-pill{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:4px 10px;border-radius:999px;font-size:12px;
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#eadbc0;
+  }
+  .conn-dot{width:7px;height:7px;border-radius:50%;background:#e3a83b}
+  .conn-pill.ok .conn-dot{background:#52d17c;box-shadow:0 0 8px rgba(82,209,124,.7)}
+  #close-workshop{
+    background:rgba(255,255,255,.12);color:#f7ecd8;
+    border:1px solid rgba(255,255,255,.26);border-radius:8px;
+    padding:6px 12px;font-size:12.5px;cursor:pointer;transition:.15s;
+  }
+  #close-workshop:hover{background:rgba(255,255,255,.24)}
+
+  nav{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
+  nav button{
+    background:rgba(255,255,255,.09);color:#eadbc0;
+    border:1px solid rgba(255,255,255,.2);border-radius:9px;
+    padding:7px 15px;font-size:13.5px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;transition:.15s;
+  }
+  nav button:hover{background:rgba(255,255,255,.18)}
+  nav button.active{
+    background:linear-gradient(135deg,#dfb868,#b98636);
+    color:#231609;border-color:#f0d28b;font-weight:700;
+    box-shadow:0 2px 10px rgba(215,172,88,.35);
+  }
+  .nav-badge{
+    background:rgba(0,0,0,.22);color:inherit;
+    padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:700;
+  }
+  nav button.active .nav-badge{background:rgba(35,22,9,.16)}
+
+  main{max-width:1040px;margin:0 auto;padding:18px 16px 76px}
   section{display:none}
-  section.active{display:block}
+  section.active{display:block;animation:fadeIn .18s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
   .muted{color:var(--sub);font-size:13px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:14px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 3px rgba(0,0,0,.05);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
-  .card:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(60,40,10,.12);border-color:#d8c9a8}
-  .card .cover{height:120px;border-radius:10px;background:linear-gradient(135deg,#e8dcc4,#cbb794);display:flex;align-items:center;justify-content:center;color:#7a6234;font-size:30px;position:relative;overflow:hidden;background-size:cover;background-position:center}
-  .card h3{font-size:16px}
+
+  /* 搜索与筛选工具条 */
+  .toolbar{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:12px 14px;box-shadow:var(--shadow);
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .toolbar-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .search-wrap{flex:1 1 240px;position:relative}
+  .search-wrap input{
+    width:100%;padding:8px 12px 8px 34px;border:1px solid var(--line);border-radius:10px;
+    background:#fdfaf2;color:var(--ink);font-size:13.5px;font-family:inherit;outline:none;transition:.15s;
+  }
+  .search-wrap input:focus{border-color:var(--accent-hi);box-shadow:0 0 0 3px rgba(184,134,59,.15);background:#fff}
+  .search-wrap::before{content:'🔍';position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:13px;opacity:.7}
+  .filter-pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .pill{
+    padding:5px 12px;border-radius:999px;font-size:12.5px;cursor:pointer;
+    border:1px solid var(--line);background:#faf4e8;color:var(--sub);transition:.15s;
+    display:inline-flex;align-items:center;gap:4px;user-select:none;
+  }
+  .pill:hover{border-color:var(--accent-hi);color:var(--ink)}
+  .pill.active{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+
+  /* 卡片网格 */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:16px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:15px;
+    padding:15px;display:flex;flex-direction:column;gap:10px;
+    box-shadow:var(--shadow);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+    position:relative;overflow:hidden;
+  }
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hi);border-color:#c9ae80}
+  .card .cover{
+    height:132px;border-radius:11px;
+    background:linear-gradient(135deg,#e8d9be,#c8ae82);
+    display:flex;align-items:center;justify-content:center;
+    color:#73552a;font-size:38px;position:relative;overflow:hidden;
+    background-size:cover;background-position:center;cursor:pointer;
+  }
+  .cover-badge{
+    position:absolute;top:8px;left:8px;padding:2px 8px;border-radius:6px;
+    font-size:11.5px;font-weight:700;background:rgba(30,20,10,.72);color:#fae8c3;
+    backdrop-filter:blur(4px);
+  }
+  .cover-installed{
+    position:absolute;top:8px;right:8px;padding:2px 8px;border-radius:6px;
+    font-size:11.5px;font-weight:700;background:rgba(39,122,69,.9);color:#fff;
+  }
+  .cover-事件{background:linear-gradient(135deg,#d6e4f2,#9bb9d8);color:#32537a}
+  .cover-角色包{background:linear-gradient(135deg,#e9daf5,#be99da);color:#603488}
+  .cover-材料本{background:linear-gradient(135deg,#d9eedb,#9ccca0);color:#2e6b36}
+  .cover-扩展{background:linear-gradient(135deg,#f3e2c7,#d4ae76);color:#7b4f21}
+
+  .card-title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .card h3{font-size:16px;font-weight:700;color:var(--ink);cursor:pointer;line-height:1.35}
+  .card h3:hover{color:var(--accent)}
   .tags{display:flex;gap:6px;flex-wrap:wrap}
-  .tag{background:var(--accent-soft);color:var(--accent);border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600}
-  .meta{color:var(--sub);font-size:12.5px}
-  .desc{font-size:13px;color:#333}
-  .btns{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}
-  .btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:13.5px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px;transition:filter .15s,transform .1s}
+  .tag{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:600}
+  .meta{color:var(--sub);font-size:12.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .avatar-dot{
+    width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#b8863b,#7c4d1f);
+    color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .avatar{width:20px;height:20px;border-radius:50%;object-fit:cover;border:1px solid var(--line)}
+  .stat-chip{
+    background:#f4ecdc;border:1px solid #e4d6bd;color:#664e32;
+    padding:1px 7px;border-radius:6px;font-size:11.5px;
+  }
+  .desc{
+    font-size:13px;color:#3d3022;line-height:1.55;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .btns{display:flex;gap:7px;margin-top:auto;padding-top:4px;flex-wrap:wrap}
+
+  .btn{
+    background:linear-gradient(135deg,#996532,#7a4c21);color:#fff;
+    border:none;border-radius:8px;padding:7px 13px;font-size:13px;font-weight:600;
+    cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px;
+    transition:filter .15s,transform .1s;
+  }
   .btn:hover{filter:brightness(1.08)}
   .btn:active{transform:scale(.96)}
-  .btn.secondary{background:#e5e2da;color:#333}
-  .btn.danger{background:#f2dcd7;color:var(--err)}
-  .btn.ok{background:#dcefde;color:var(--ok)}
-  .btn:disabled{opacity:.55;cursor:not-allowed}
-  .form{background:var(--card);border:1px solid #e6dcc6;border-radius:14px;padding:20px;margin-top:14px;display:flex;flex-direction:column;gap:14px;box-shadow:0 4px 18px rgba(60,40,10,.06)}
-  .form label{font-size:13px;font-weight:600}
-  .form input,.form textarea,.form select{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;font-family:inherit;width:100%;background:#fff}
-  .form input:focus,.form textarea:focus,.form select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(138,106,59,.12)}
-  .form textarea{min-height:130px;resize:vertical}
-  .form .hint{color:var(--sub);font-size:12px}
+  .btn.secondary{background:#ede4d3;color:#4a3721;border:1px solid #d9c8ab}
+  .btn.danger{background:var(--err-bg);color:var(--err);border:1px solid #e8bcb6}
+  .btn.ok{background:var(--ok-bg);color:var(--ok);border:1px solid #b5dfc2}
+  .btn:disabled{opacity:.58;cursor:not-allowed}
+
+  /* 汇总统计卡（我的已装） */
+  .summary-strip{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px;
+  }
+  .sum-box{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+    box-shadow:var(--shadow);
+  }
+  .sum-box .k{font-size:12px;color:var(--sub)}
+  .sum-box .v{font-size:20px;font-weight:800;color:var(--accent);margin-top:2px}
+
+  /* 表单 */
+  .form{
+    background:var(--card);border:1px solid var(--line);border-radius:15px;
+    padding:20px;margin-top:14px;display:flex;flex-direction:column;gap:14px;
+    box-shadow:var(--shadow);
+  }
+  .form label{font-size:13px;font-weight:700;color:#44311c;display:block;margin-bottom:5px}
+  .form input,.form textarea,.form select{
+    border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:13.5px;
+    font-family:inherit;width:100%;background:#fdfbf5;color:var(--ink);outline:none;transition:.15s;
+  }
+  .form input:focus,.form textarea:focus,.form select:focus{border-color:var(--accent-hi);box-shadow:0 0 0 3px rgba(184,134,59,.14);background:#fff}
+  .form textarea{min-height:150px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+  .form .hint{color:var(--sub);font-size:12px;margin-top:4px}
   .row2{display:flex;gap:12px;flex-wrap:wrap}
-  .row2 > div{flex:1 1 200px}
-  #toast{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);background:#2c2c2c;color:#fff;padding:10px 20px;border-radius:10px;font-size:13.5px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:99;max-width:90vw}
-  #toast.show{opacity:.95}
-  #toast.err{background:#7a2a22}
-  footer{position:fixed;bottom:0;left:0;right:0;background:#efece4;border-top:1px solid var(--line);padding:7px 16px;font-size:12px;color:var(--sub);display:flex;justify-content:space-between;align-items:center;gap:8px}
-  footer a{color:var(--accent);text-decoration:none}
-  .empty{padding:56px 0;text-align:center;color:var(--sub);font-size:14.5px}
-  .empty::before{content:'🧙';display:block;font-size:44px;margin-bottom:12px;opacity:.8}
-  .loading{text-align:center;color:var(--sub);padding:30px 0}
-  header::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#c9a24b,#e8dcc4,#c9a24b)}
-  .cover-事件{background:linear-gradient(135deg,#dbe7f4,#a9c4e0);color:#3b5f8a}
-  .cover-角色包{background:linear-gradient(135deg,#eadcf4,#c5a4de);color:#6d3f96}
-  .cover-材料本{background:linear-gradient(135deg,#ddf0de,#a8d4ab);color:#3d7a42}
-  .cover-扩展{background:linear-gradient(135deg,#f4e6d2,#d9b98a);color:#8a5a2a}
-  .avatar{width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:-5px;margin-right:6px;border:1px solid var(--line);display:inline-block}
-  .tag-pick{background:var(--accent-soft);border-radius:20px;padding:4px 12px;font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer}
+  .row2 > div{flex:1 1 220px}
+  .tag-pick{background:var(--accent-soft);border-radius:999px;padding:4px 12px;font-size:13px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:var(--accent)}
+  .json-status{
+    padding:8px 12px;border-radius:9px;font-size:12.5px;
+    background:#f4ecdc;color:var(--sub);border:1px solid var(--line);
+  }
+  .json-status.ok{background:var(--ok-bg);color:var(--ok);border-color:#b5dfc2}
+  .json-status.err{background:var(--err-bg);color:var(--err);border-color:#e8bcb6}
+
+  /* 详情预览弹窗 */
+  .modal-mask{
+    position:fixed;inset:0;background:rgba(20,13,7,.64);z-index:80;
+    display:none;align-items:center;justify-content:center;padding:14px;
+    backdrop-filter:blur(2px);
+  }
+  .modal-mask.open{display:flex}
+  .modal{
+    background:var(--card);border:1px solid #cbb690;border-radius:16px;
+    width:min(720px,100%);max-height:86vh;display:flex;flex-direction:column;
+    box-shadow:0 20px 50px rgba(15,9,4,.45);overflow:hidden;
+  }
+  .modal-hd{
+    background:linear-gradient(135deg,#2d1f11,#4c351e);color:#fbe8be;
+    padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;
+  }
+  .modal-hd h2{font-size:17px;font-weight:700}
+  .modal-close{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:7px;padding:4px 10px;cursor:pointer}
+  .modal-bd{padding:16px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+  .preview-list{display:flex;flex-direction:column;gap:8px}
+  .preview-item{
+    background:#faf4e8;border:1px solid var(--line);border-radius:10px;padding:9px 12px;
+  }
+  .preview-item .pt{font-weight:700;font-size:13px;color:var(--ink)}
+  .preview-item .pk{font-size:12px;color:var(--sub);margin-top:2px}
+  .modal-ft{
+    padding:12px 18px;background:#f5ede0;border-top:1px solid var(--line);
+    display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;
+  }
+
+  #toast{
+    position:fixed;left:50%;bottom:44px;transform:translateX(-50%);
+    background:#261c12;color:#fbeed4;padding:10px 20px;border-radius:10px;
+    font-size:13.5px;opacity:0;transition:opacity .22s;pointer-events:none;z-index:99;
+    max-width:92vw;box-shadow:0 6px 22px rgba(0,0,0,.3);
+  }
+  #toast.show{opacity:.96}
+  #toast.err{background:#7d211b}
+
+  footer{
+    position:fixed;bottom:0;left:0;right:0;
+    background:rgba(239,231,216,.95);backdrop-filter:blur(6px);
+    border-top:1px solid var(--line);padding:8px 16px;font-size:12px;color:var(--sub);
+    display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:15;
+  }
+  footer a{color:var(--accent);text-decoration:none;font-weight:600}
+  .empty{padding:52px 16px;text-align:center;color:var(--sub);font-size:14px;grid-column:1/-1}
+  .empty::before{content:'📜';display:block;font-size:40px;margin-bottom:10px;opacity:.8}
+  .loading{text-align:center;color:var(--sub);padding:36px 0;grid-column:1/-1}
+
+  @media (max-width: 640px){
+    header{padding:14px 14px 12px}
+    .hd-brand h1{font-size:18px}
+    main{padding:14px 12px 76px}
+    .grid{grid-template-columns:1fr}
+    footer{flex-direction:column;align-items:flex-start;gap:2px;padding:6px 12px}
+  }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>🏰 伊瑟利亚创意工坊</h1>
-  <p>Git 静态托管直连版 · 为伊瑟利亚大陆加载由玩家创作的事件、角色、材料本与扩展包</p>
-  <button id="close-workshop" title="关闭工坊并返回酒馆">✕ 关闭工坊</button>
+  <div class="hd-top">
+    <div class="hd-brand">
+      <h1>🏰 伊瑟利亚创意工坊</h1>
+      <p>Git 静态托管直连 · 扩展事件、角色包、材料本与规则模块一站式管理</p>
+    </div>
+    <div class="hd-actions">
+      <span id="conn-pill" class="conn-pill"><span class="conn-dot"></span><span id="conn-text">检测宿主环境中…</span></span>
+      <button id="close-workshop" title="关闭工坊并返回酒馆">✕ 关闭</button>
+    </div>
+  </div>
   <nav>
-    <button data-view="browse" class="active">浏览内容</button>
-    <button data-view="submit">投稿打包</button>
-    <button data-view="installed">我的已装</button>
+    <button data-view="browse" class="active">📚 浏览内容 <span id="badge-browse" class="nav-badge">0</span></button>
+    <button data-view="installed">🎒 我的已装 <span id="badge-installed" class="nav-badge">0</span></button>
+    <button data-view="submit">✍️ 投稿打包</button>
   </nav>
 </header>
 
 <main>
   <!-- 浏览 -->
   <section id="view-browse" class="active">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-      <p class="muted">在下方找到喜欢的内容包，点击「安装」即可装进当前角色卡（可随时卸载/更新）。</p>
-      <button id="btn-refresh-list" class="btn secondary" style="padding:5px 12px;font-size:12.5px">🔄 刷新清单</button>
+    <div class="toolbar">
+      <div class="toolbar-row">
+        <div class="search-wrap">
+          <input id="search-input" type="search" placeholder="搜索扩展包名称、作者、标签或简介…">
+        </div>
+        <button id="btn-refresh-list" class="btn secondary">🔄 刷新清单</button>
+      </div>
+      <div class="filter-pills" id="filter-pills">
+        <span class="pill active" data-tag="ALL">全部</span>
+        <span class="pill" data-tag="事件">📜 事件</span>
+        <span class="pill" data-tag="角色包">👤 角色包</span>
+        <span class="pill" data-tag="材料本">📦 材料本</span>
+        <span class="pill" data-tag="扩展">🧩 扩展</span>
+        <span class="pill" data-tag="__INSTALLED__">✅ 仅看已装</span>
+      </div>
     </div>
     <div id="project-list" class="grid"><div class="loading">正在从 GitHub CDN 加载内容列表…</div></div>
   </section>
 
+  <!-- 已安装 -->
+  <section id="view-installed">
+    <div class="summary-strip" id="installed-summary">
+      <div class="sum-box"><div class="k">已安装扩展包</div><div class="v" id="sum-packs">0</div></div>
+      <div class="sum-box"><div class="k">累计世界书条目</div><div class="v" id="sum-wb">0</div></div>
+      <div class="sum-box"><div class="k">累计正则脚本</div><div class="v" id="sum-rx">0</div></div>
+    </div>
+    <div id="installed-list" class="grid"><div class="loading">正在读取已安装内容…</div></div>
+  </section>
+
   <!-- 投稿打包 -->
   <section id="view-submit">
-    <p class="muted">纯 Git 托管模式下，填写下方内容即可本地生成标准 <code>project.json</code>，并通过 GitHub Issue 一键提交上架申请。</p>
+    <p class="muted">纯 Git 托管模式：填写表单并校验 JSON，即可本地导出标准 <code>project.json</code>，通过 GitHub Issues 提交上架。</p>
     <form class="form" id="submit-form">
       <div class="row2">
         <div><label>内容包名称 *</label><input id="f-name" placeholder="例如：晨曦之环小事件" maxlength="60" required></div>
@@ -102,12 +346,12 @@
         <input id="f-desc" placeholder="这个内容包讲什么、包含什么玩法" maxlength="200">
       </div>
       <div class="row2">
-        <div><label>封面图 URL（可选）</label><input id="f-cover" placeholder="https://… 内容包封面图，留空则用默认封面" maxlength="500"></div>
-        <div><label>作者头像 URL（可选）</label><input id="f-avatar" placeholder="https://… 圆形小头像，留空则显示首字" maxlength="500"></div>
+        <div><label>封面图 URL（可选）</label><input id="f-cover" placeholder="https://… 留空使用分类古卷封面" maxlength="500"></div>
+        <div><label>作者头像 URL（可选）</label><input id="f-avatar" placeholder="https://… 留空显示作者首字徽章" maxlength="500"></div>
       </div>
       <div>
         <label>分类标签 *</label>
-        <div id="f-tags" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+        <div id="f-tags" style="display:flex;gap:8px;flex-wrap:wrap">
           <label class="tag-pick"><input type="checkbox" value="事件" checked> 事件</label>
           <label class="tag-pick"><input type="checkbox" value="角色包"> 角色包</label>
           <label class="tag-pick"><input type="checkbox" value="材料本"> 材料本</label>
@@ -115,27 +359,41 @@
         </div>
       </div>
       <div>
-        <label>内容包 JSON（project.json 的全部内容）*</label>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:5px">
+          <label style="margin:0">内容包 JSON（project.json 完整内容）*</label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" id="btn-fill-template" class="btn secondary" style="padding:4px 10px;font-size:12px">📋 填入官方模板</button>
+            <label class="btn secondary" style="padding:4px 10px;font-size:12px;margin:0;cursor:pointer">
+              📂 导入本地 JSON<input id="f-file" type="file" accept=".json,application/json" style="display:none">
+            </label>
+          </div>
+        </div>
         <textarea id="f-content" placeholder='{"name":"…","version":"1.0.0","tags":["事件"],"worldbookEntries":[…],"regexEntries":[…]}' required></textarea>
-        <p class="hint">格式参考仓库中的 content-packs/demo-hearth/project.json。</p>
+        <div id="json-status" class="json-status" style="margin-top:8px">尚未输入 JSON：可点右上角「填入官方模板」或直接导入本地 project.json 文件</div>
       </div>
       <div class="btns">
-        <button type="submit" class="btn" style="font-size:14.5px">📥 校验并下载 project.json</button>
-        <button type="button" id="btn-github-issue" class="btn secondary" style="font-size:14.5px">🚀 前往 GitHub Issues 投稿</button>
+        <button type="submit" class="btn" style="font-size:14px">📥 校验并下载 project.json</button>
+        <button type="button" id="btn-github-issue" class="btn secondary" style="font-size:14px">🚀 前往 GitHub Issues 投稿</button>
       </div>
     </form>
   </section>
-
-  <!-- 已安装 -->
-  <section id="view-installed">
-    <p class="muted">当前角色卡已安装的内容包（由创意工坊脚本管理）。</p>
-    <div id="installed-list" class="grid"><div class="loading">正在读取已安装内容…</div></div>
-  </section>
 </main>
 
+<!-- 详情预览弹窗 -->
+<div id="detail-mask" class="modal-mask">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-hd">
+      <h2 id="dm-title">扩展包详情</h2>
+      <button class="modal-close" id="dm-close">✕</button>
+    </div>
+    <div class="modal-bd" id="dm-body"></div>
+    <div class="modal-ft" id="dm-foot"></div>
+  </div>
+</div>
+
 <footer>
-  <span>伊瑟利亚创意工坊 · 纯 GitHub / jsDelivr 静态托管（无后端永不 1101）</span>
-  <a href="https://github.com/ayunsama/iseria-workshop" target="_blank" rel="noopener">GitHub 仓库 →</a>
+  <span>伊瑟利亚创意工坊 · 纯 GitHub / jsDelivr 静态托管</span>
+  <a href="https://github.com/ayunsama/iseria-workshop" target="_blank" rel="noopener">GitHub 仓库与投稿通道 →</a>
 </footer>
 
 <div id="toast"></div>
@@ -174,6 +432,28 @@
     t._timer = setTimeout(function () { t.className = ''; }, 2800);
   }
 
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function hostAvailable() {
+    try { return window.parent && window.parent !== window; } catch (e) { return false; }
+  }
+
+  function updateConnBadge(connected, charName) {
+    var pill = $('#conn-pill');
+    var txt = $('#conn-text');
+    if (connected) {
+      pill.className = 'conn-pill ok';
+      txt.textContent = charName ? ('已连接酒馆 · ' + charName) : '已连接酒馆 · 一键安装就绪';
+    } else {
+      pill.className = 'conn-pill';
+      txt.textContent = '独立浏览模式 · 支持预览与下载';
+    }
+  }
+
   function bridgeRequest(type, data, timeoutMs) {
     return new Promise(function (resolve, reject) {
       var requestId = 'r' + Date.now() + Math.random().toString(16).slice(2, 8);
@@ -198,10 +478,6 @@
     });
   }
 
-  function hostAvailable() {
-    try { return window.parent && window.parent !== window; } catch (e) { return false; }
-  }
-
   function packDownloadUrl(p) {
     if (p.downloadUrl) return p.downloadUrl;
     return 'https://cdn.jsdelivr.net/gh/' + REPO + '@main/content-packs/' + encodeURIComponent(p.id) + '/project.json';
@@ -209,14 +485,24 @@
 
   var installedMap = {};
   var projects = [];
+  var activeTag = 'ALL';
+  var searchQuery = '';
 
   async function loadInstalled() {
-    if (!hostAvailable()) { installedMap = {}; return; }
-    try {
-      var data = await bridgeRequest('list-installed-projects');
+    if (!hostAvailable()) {
       installedMap = {};
-      (data.installedProjects || []).forEach(function (p) { installedMap[p.projectId] = p; });
-    } catch (e) { installedMap = {}; }
+      updateConnBadge(false);
+      return;
+    }
+    try {
+      var ctx = await bridgeRequest('get-context', {}, 4000);
+      installedMap = {};
+      (ctx.installedProjects || []).forEach(function (p) { installedMap[p.projectId] = p; });
+      updateConnBadge(true, ctx.characterName || '');
+    } catch (e) {
+      installedMap = {};
+      updateConnBadge(false);
+    }
   }
 
   async function fetchProjects() {
@@ -234,14 +520,35 @@
     projects = [];
   }
 
+  function filteredProjects() {
+    var q = searchQuery.trim().toLowerCase();
+    return projects.filter(function (p) {
+      if (activeTag === '__INSTALLED__' && !installedMap[p.id]) return false;
+      if (activeTag !== 'ALL' && activeTag !== '__INSTALLED__') {
+        if (!p.tags || p.tags.indexOf(activeTag) < 0) return false;
+      }
+      if (q) {
+        var hay = [p.name, p.authorName, p.description, (p.tags || []).join(' ')].join(' ').toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+  }
+
   function renderProjects() {
+    $('#badge-browse').textContent = projects.length;
     var box = $('#project-list');
+    var list = filteredProjects();
     if (!projects.length) {
-      box.innerHTML = '<div class="empty">暂未拉取到内容列表，请点击「刷新清单」重试。</div>';
+      box.innerHTML = '<div class="empty">暂未拉取到内容列表，请点击「🔄 刷新清单」重试。</div>';
+      return;
+    }
+    if (!list.length) {
+      box.innerHTML = '<div class="empty">没有匹配当前筛选条件的内容包，试试清空搜索或切换分类。</div>';
       return;
     }
     box.innerHTML = '';
-    projects.forEach(function (p) {
+    list.forEach(function (p) {
       var installed = installedMap[p.id];
       var card = document.createElement('div');
       card.className = 'card';
@@ -255,9 +562,21 @@
         cover.className = 'cover cover-' + cat;
         cover.textContent = cat === '事件' ? '📜' : cat === '角色包' ? '👤' : cat === '材料本' ? '📦' : '🧩';
       }
+      var verBadge = document.createElement('span');
+      verBadge.className = 'cover-badge';
+      verBadge.textContent = 'v' + p.version;
+      cover.appendChild(verBadge);
+      if (installed) {
+        var instBadge = document.createElement('span');
+        instBadge.className = 'cover-installed';
+        instBadge.textContent = installed.version !== p.version ? '✨ 可更新' : '✓ 已安装';
+        cover.appendChild(instBadge);
+      }
+      cover.onclick = function () { openDetailModal(p); };
 
       var h3 = document.createElement('h3');
       h3.textContent = p.name;
+      h3.onclick = function () { openDetailModal(p); };
 
       var tags = document.createElement('div');
       tags.className = 'tags';
@@ -272,10 +591,17 @@
         av.className = 'avatar'; av.src = p.authorAvatar; av.alt = '头像';
         av.onerror = function () { this.style.display = 'none'; };
         meta.appendChild(av);
+      } else {
+        var dot = document.createElement('span');
+        dot.className = 'avatar-dot';
+        dot.textContent = (p.authorName || '匿').slice(0, 1);
+        meta.appendChild(dot);
       }
-      var metaSpan = document.createElement('span');
-      metaSpan.textContent = 'v' + p.version + ' · ' + (p.authorName || '匿名') + ' · ' + (p.worldbookCount || 0) + ' 条世界书 · ' + (p.regexCount || 0) + ' 正则';
-      meta.appendChild(metaSpan);
+      meta.insertAdjacentHTML('beforeend',
+        '<span>' + esc(p.authorName || '匿名') + '</span>' +
+        '<span class="stat-chip">📖 ' + (p.worldbookCount || 0) + ' 条目</span>' +
+        '<span class="stat-chip">⚙ ' + (p.regexCount || 0) + ' 正则</span>'
+      );
 
       var desc = document.createElement('div');
       desc.className = 'desc';
@@ -290,7 +616,7 @@
         up.textContent = '已安装 v' + installed.version;
         up.disabled = true;
         if (installed.version !== p.version) {
-          up.textContent = '可更新 v' + p.version;
+          up.textContent = '⬆ 更新至 v' + p.version;
           up.disabled = false;
           up.className = 'btn ok';
           up.onclick = function () { updateProject(p); };
@@ -304,20 +630,16 @@
       } else {
         var ins = document.createElement('button');
         ins.className = 'btn';
-        ins.textContent = '安装';
+        ins.textContent = '⬇ 安装内容包';
         ins.onclick = function () { installProject(p); };
         btns.appendChild(ins);
       }
 
-      if (!hostAvailable()) {
-        var dl = document.createElement('a');
-        dl.className = 'btn secondary';
-        dl.href = packDownloadUrl(p);
-        dl.target = '_blank';
-        dl.rel = 'noopener';
-        dl.textContent = '⬇ 下载 JSON';
-        btns.appendChild(dl);
-      }
+      var det = document.createElement('button');
+      det.className = 'btn secondary';
+      det.textContent = '🔍 详情预览';
+      det.onclick = function () { openDetailModal(p); };
+      btns.appendChild(det);
 
       card.appendChild(cover); card.appendChild(h3); card.appendChild(tags);
       card.appendChild(meta); card.appendChild(desc); card.appendChild(btns);
@@ -325,31 +647,41 @@
     });
   }
 
-  async function refresh() {
-    await Promise.all([loadInstalled(), fetchProjects()]);
-    renderProjects();
-    renderInstalled();
-  }
-
   function renderInstalled() {
     var box = $('#installed-list');
     var list = Object.keys(installedMap).map(function (k) { return installedMap[k]; });
+    $('#badge-installed').textContent = list.length;
+    $('#sum-packs').textContent = list.length;
+    $('#sum-wb').textContent = list.reduce(function (s, x) { return s + (x.entriesCount || 0); }, 0);
+    $('#sum-rx').textContent = list.reduce(function (s, x) { return s + (x.regexCount || 0); }, 0);
+
     if (!hostAvailable()) {
-      box.innerHTML = '<div class="empty">未检测到酒馆宿主：请从游戏内的「伊瑟利亚创意工坊」按钮打开本页面。</div>';
+      box.innerHTML = '<div class="empty">当前为独立浏览模式：请在酒馆内点击「伊瑟利亚创意工坊」按钮打开以管理已装包。</div>';
       return;
     }
     if (!list.length) {
-      box.innerHTML = '<div class="empty">还没有安装任何内容包。去「浏览内容」挑一个吧！</div>';
+      box.innerHTML = '<div class="empty">还没有安装任何内容包，去「浏览内容」挑一个吧！</div>';
       return;
     }
     box.innerHTML = '';
     list.forEach(function (p) {
+      var remote = projects.find(function (x) { return x.id === p.projectId; });
       var row = document.createElement('div');
       row.className = 'card';
       var h3 = document.createElement('h3'); h3.textContent = p.nameDisplay || p.name;
       var meta = document.createElement('div'); meta.className = 'meta';
-      meta.textContent = 'v' + p.version + ' · ' + p.entriesCount + ' 条世界书 · ' + (p.regexCount || 0) + ' 个正则';
+      meta.innerHTML =
+        '<span class="stat-chip">v' + esc(p.version) + '</span>' +
+        '<span class="stat-chip">📖 ' + (p.entriesCount || 0) + ' 条世界书</span>' +
+        '<span class="stat-chip">⚙ ' + (p.regexCount || 0) + ' 正则</span>';
       var btns = document.createElement('div'); btns.className = 'btns';
+      if (remote && remote.version !== p.version) {
+        var up = document.createElement('button');
+        up.className = 'btn ok';
+        up.textContent = '⬆ 更新至 v' + remote.version;
+        up.onclick = function () { updateProject(remote); };
+        btns.appendChild(up);
+      }
       var un = document.createElement('button'); un.className = 'btn danger'; un.textContent = '卸载';
       un.onclick = function () { uninstallProject(p); };
       btns.appendChild(un);
@@ -358,13 +690,83 @@
     });
   }
 
+  /* 详情预览弹窗：实时拉取 project.json 展示世界书条目与正则 */
+  async function openDetailModal(p) {
+    var mask = $('#detail-mask');
+    $('#dm-title').textContent = p.name + '  (v' + p.version + ')';
+    var bd = $('#dm-body');
+    var ft = $('#dm-foot');
+    bd.innerHTML =
+      '<div class="tags">' + (p.tags || []).map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div>' +
+      '<div style="font-size:13.5px;color:#352718">' + esc(p.description || '暂无简介') + '</div>' +
+      '<div class="muted">正在从 CDN 读取扩展包内部清单…</div>';
+    ft.innerHTML = '';
+
+    var installed = installedMap[p.id];
+    if (installed) {
+      if (installed.version !== p.version) {
+        var bUp = document.createElement('button'); bUp.className = 'btn ok'; bUp.textContent = '⬆ 更新至 v' + p.version;
+        bUp.onclick = function () { mask.classList.remove('open'); updateProject(p); };
+        ft.appendChild(bUp);
+      }
+      var bUn = document.createElement('button'); bUn.className = 'btn danger'; bUn.textContent = '卸载';
+      bUn.onclick = function () { mask.classList.remove('open'); uninstallProject(p); };
+      ft.appendChild(bUn);
+    } else {
+      var bIn = document.createElement('button'); bIn.className = 'btn'; bIn.textContent = '⬇ 安装到当前角色卡';
+      bIn.onclick = function () { mask.classList.remove('open'); installProject(p); };
+      ft.appendChild(bIn);
+    }
+    var bDl = document.createElement('a');
+    bDl.className = 'btn secondary'; bDl.href = packDownloadUrl(p); bDl.target = '_blank'; bDl.rel = 'noopener';
+    bDl.textContent = '📄 查看原始 JSON';
+    ft.appendChild(bDl);
+    mask.classList.add('open');
+
+    try {
+      var r = await fetch(packDownloadUrl(p) + '?t=' + Date.now(), { cache: 'no-store' });
+      var pack = await r.json();
+      var wb = Array.isArray(pack.worldbookEntries) ? pack.worldbookEntries : [];
+      var rx = Array.isArray(pack.regexEntries) ? pack.regexEntries : [];
+      var html =
+        '<div class="tags">' + (p.tags || []).map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div>' +
+        '<div style="font-size:13.5px;color:#352718;line-height:1.65">' + esc(pack.description || p.description || '') + '</div>' +
+        '<div style="font-weight:700;color:#4a3117;margin-top:4px">📖 包含世界书条目（' + wb.length + ' 条）</div>' +
+        '<div class="preview-list">' +
+        (wb.length ? wb.map(function (e) {
+          var keys = Array.isArray(e.key) ? e.key.join('、') : '';
+          return '<div class="preview-item"><div class="pt">' + esc(e.comment || '未命名条目') + '</div>' +
+            '<div class="pk">触发词：' + esc(keys || (e.constant ? '常驻蓝灯' : '无')) + '</div></div>';
+        }).join('') : '<div class="muted">无世界书条目</div>') +
+        '</div>' +
+        '<div style="font-weight:700;color:#4a3117;margin-top:4px">⚙ 包含正则脚本（' + rx.length + ' 条）</div>' +
+        '<div class="preview-list">' +
+        (rx.length ? rx.map(function (e) {
+          return '<div class="preview-item"><div class="pt">' + esc(e.scriptName || '未命名正则') + '</div>' +
+            '<div class="pk">匹配：<code>' + esc(e.findRegex || '') + '</code></div></div>';
+        }).join('') : '<div class="muted">无正则脚本</div>') +
+        '</div>';
+      bd.innerHTML = html;
+    } catch (e) {
+      bd.insertAdjacentHTML('beforeend', '<div style="color:var(--err);font-size:12.5px">预览加载失败：' + esc(e.message) + '</div>');
+    }
+  }
+
+  $('#dm-close').onclick = function () { $('#detail-mask').classList.remove('open'); };
+  $('#detail-mask').onclick = function (ev) { if (ev.target === this) this.classList.remove('open'); };
+
+  async function refresh() {
+    await Promise.all([loadInstalled(), fetchProjects()]);
+    renderProjects();
+    renderInstalled();
+  }
+
   async function installProject(p) {
-    if (!hostAvailable()) { toast('请在游戏内打开工坊进行一键安装', true); return; }
+    if (!hostAvailable()) { toast('请在酒馆内打开工坊进行一键安装', true); return; }
     toast('正在下载并安装「' + p.name + '」…');
     try {
       await bridgeRequest('install-project', {
-        projectId: p.id,
-        downloadUrl: packDownloadUrl(p),
+        projectId: p.id, downloadUrl: packDownloadUrl(p),
         name: p.name, version: p.version, tags: p.tags
       }, 30000);
       toast('✅ 安装成功！');
@@ -373,7 +775,7 @@
   }
 
   async function uninstallProject(p) {
-    if (!hostAvailable()) { toast('请在游戏内打开工坊进行卸载', true); return; }
+    if (!hostAvailable()) { toast('请在酒馆内打开工坊进行卸载', true); return; }
     if (!window.confirm('确定卸载「' + (p.nameDisplay || p.name) + '」吗？')) return;
     try {
       await bridgeRequest('uninstall-project', { projectId: p.projectId || p.id }, 15000);
@@ -383,18 +785,102 @@
   }
 
   async function updateProject(p) {
-    if (!hostAvailable()) { toast('请在游戏内打开工坊进行更新', true); return; }
+    if (!hostAvailable()) { toast('请在酒馆内打开工坊进行更新', true); return; }
     toast('正在更新「' + p.name + '」…');
     try {
       await bridgeRequest('confirm-project-update', {
-        projectId: p.id,
-        downloadUrl: packDownloadUrl(p),
+        projectId: p.id, downloadUrl: packDownloadUrl(p),
         name: p.name, version: p.version, tags: p.tags
       }, 30000);
       toast('✅ 更新成功！');
       await loadInstalled(); renderProjects(); renderInstalled();
     } catch (e) { toast('更新失败：' + e.message, true); }
   }
+
+  /* 搜索与筛选事件 */
+  $('#search-input').addEventListener('input', function () {
+    searchQuery = this.value || '';
+    renderProjects();
+  });
+  $$('#filter-pills .pill').forEach(function (el) {
+    el.addEventListener('click', function () {
+      $$('#filter-pills .pill').forEach(function (x) { x.classList.remove('active'); });
+      el.classList.add('active');
+      activeTag = el.dataset.tag;
+      renderProjects();
+    });
+  });
+
+  /* 投稿实时 JSON 校验 + 模板 + 导入 */
+  function validateContentJson() {
+    var box = $('#json-status');
+    var raw = ($('#f-content').value || '').trim();
+    if (!raw) {
+      box.className = 'json-status';
+      box.textContent = '尚未输入 JSON：可点右上角「填入官方模板」或直接导入本地 project.json 文件';
+      return null;
+    }
+    try {
+      var obj = JSON.parse(raw);
+      var wb = Array.isArray(obj.worldbookEntries) ? obj.worldbookEntries.length : 0;
+      var rx = Array.isArray(obj.regexEntries) ? obj.regexEntries.length : 0;
+      box.className = 'json-status ok';
+      box.textContent = '✅ JSON 校验通过：识别到 ' + wb + ' 条世界书条目 · ' + rx + ' 条正则脚本（版本 v' + (obj.version || '1.0.0') + '）';
+      return obj;
+    } catch (e) {
+      box.className = 'json-status err';
+      box.textContent = '❌ JSON 语法错误：' + e.message;
+      return null;
+    }
+  }
+  $('#f-content').addEventListener('input', validateContentJson);
+
+  $('#btn-fill-template').addEventListener('click', function () {
+    var tpl = {
+      name: ($('#f-name').value || '我的新事件').trim(),
+      version: '1.0.0',
+      tags: ['事件'],
+      description: ($('#f-desc').value || '一段新的伊瑟利亚旅途奇遇。').trim(),
+      worldbookEntries: [
+        {
+          comment: '入口',
+          key: ['关键词'],
+          keysecondary: [],
+          selectiveLogic: 0,
+          constant: false,
+          selective: true,
+          position: 0,
+          depth: 4,
+          order: 100,
+          useProbability: true,
+          probability: 100,
+          excludeRecursion: true,
+          preventRecursion: true,
+          content: '# 示例事件\n在这里写入事件正文与 EJS 触发条件。'
+        }
+      ],
+      regexEntries: []
+    };
+    $('#f-content').value = JSON.stringify(tpl, null, 2);
+    validateContentJson();
+    toast('已填入官方标准模板');
+  });
+
+  $('#f-file').addEventListener('change', function () {
+    var file = this.files && this.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      $('#f-content').value = String(reader.result || '');
+      var obj = validateContentJson();
+      if (obj) {
+        if (obj.name && !$('#f-name').value) $('#f-name').value = obj.name;
+        if (obj.description && !$('#f-desc').value) $('#f-desc').value = obj.description;
+        toast('已导入 ' + file.name);
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  });
 
   function selectedTags() {
     return $$('#f-tags input:checked').map(function (i) { return i.value; });
@@ -404,13 +890,8 @@
     ev.preventDefault();
     var tags = selectedTags();
     if (!tags.length) { toast('请至少选择一个分类标签', true); return; }
-    var parsed;
-    try {
-      parsed = JSON.parse($('#f-content').value.trim());
-    } catch (e) {
-      toast('内容包 JSON 语法有误：' + e.message, true);
-      return;
-    }
+    var parsed = validateContentJson();
+    if (!parsed) { toast('请先修正 JSON 语法错误', true); return; }
     parsed.name = parsed.name || $('#f-name').value.trim();
     parsed.tags = parsed.tags && parsed.tags.length ? parsed.tags : tags;
     parsed.description = parsed.description || $('#f-desc').value.trim();
@@ -419,7 +900,7 @@
     a.href = URL.createObjectURL(blob);
     a.download = 'project.json';
     a.click();
-    toast('✅ 已校验并下载 project.json，可前往 GitHub Issues 附件提交');
+    toast('✅ 已校验并下载 project.json，可前往 GitHub Issues 提交');
   });
 
   $('#btn-github-issue').addEventListener('click', function () {
