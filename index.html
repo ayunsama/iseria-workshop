@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>伊瑟利亚创意工坊（Git 静态托管版）</title>
+<style>
+  :root{
+    --bg:#f4f1ea; --card:#ffffff; --ink:#1a1b1c; --sub:#6b7280;
+    --accent:#8a6a3b; --accent-soft:#f0e4d0; --line:#e4e3dd;
+    --ok:#3f9e4d; --warn:#b9770e; --err:#c0392b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:'Roboto','PingFang SC','Segoe UI',Arial,sans-serif;font-size:14px;line-height:1.55}
+  header{background:linear-gradient(135deg,#2c2115,#4a3a22);color:#f5ead6;padding:18px 22px;position:relative}
+  header h1{font-size:20px;font-weight:700;letter-spacing:1px}
+  header p{font-size:12.5px;opacity:.85;margin-top:2px}
+  #close-workshop{position:absolute;top:12px;right:14px;background:rgba(255,255,255,.14);color:#f5ead6;border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:6px 12px;font-size:12.5px;cursor:pointer}
+  #close-workshop:hover{background:rgba(255,255,255,.26)}
+  nav{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+  nav button{background:rgba(255,255,255,.12);color:#f5ead6;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:7px 16px;font-size:13.5px;cursor:pointer}
+  nav button.active{background:#c9a24b;color:#241a0d;border-color:#c9a24b;font-weight:600}
+  main{max-width:980px;margin:0 auto;padding:20px 16px 68px}
+  section{display:none}
+  section.active{display:block}
+  .muted{color:var(--sub);font-size:13px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 3px rgba(0,0,0,.05);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+  .card:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(60,40,10,.12);border-color:#d8c9a8}
+  .card .cover{height:120px;border-radius:10px;background:linear-gradient(135deg,#e8dcc4,#cbb794);display:flex;align-items:center;justify-content:center;color:#7a6234;font-size:30px;position:relative;overflow:hidden;background-size:cover;background-position:center}
+  .card h3{font-size:16px}
+  .tags{display:flex;gap:6px;flex-wrap:wrap}
+  .tag{background:var(--accent-soft);color:var(--accent);border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600}
+  .meta{color:var(--sub);font-size:12.5px}
+  .desc{font-size:13px;color:#333}
+  .btns{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:13.5px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px;transition:filter .15s,transform .1s}
+  .btn:hover{filter:brightness(1.08)}
+  .btn:active{transform:scale(.96)}
+  .btn.secondary{background:#e5e2da;color:#333}
+  .btn.danger{background:#f2dcd7;color:var(--err)}
+  .btn.ok{background:#dcefde;color:var(--ok)}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .form{background:var(--card);border:1px solid #e6dcc6;border-radius:14px;padding:20px;margin-top:14px;display:flex;flex-direction:column;gap:14px;box-shadow:0 4px 18px rgba(60,40,10,.06)}
+  .form label{font-size:13px;font-weight:600}
+  .form input,.form textarea,.form select{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;font-family:inherit;width:100%;background:#fff}
+  .form input:focus,.form textarea:focus,.form select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(138,106,59,.12)}
+  .form textarea{min-height:130px;resize:vertical}
+  .form .hint{color:var(--sub);font-size:12px}
+  .row2{display:flex;gap:12px;flex-wrap:wrap}
+  .row2 > div{flex:1 1 200px}
+  #toast{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);background:#2c2c2c;color:#fff;padding:10px 20px;border-radius:10px;font-size:13.5px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:99;max-width:90vw}
+  #toast.show{opacity:.95}
+  #toast.err{background:#7a2a22}
+  footer{position:fixed;bottom:0;left:0;right:0;background:#efece4;border-top:1px solid var(--line);padding:7px 16px;font-size:12px;color:var(--sub);display:flex;justify-content:space-between;align-items:center;gap:8px}
+  footer a{color:var(--accent);text-decoration:none}
+  .empty{padding:56px 0;text-align:center;color:var(--sub);font-size:14.5px}
+  .empty::before{content:'🧙';display:block;font-size:44px;margin-bottom:12px;opacity:.8}
+  .loading{text-align:center;color:var(--sub);padding:30px 0}
+  header::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#c9a24b,#e8dcc4,#c9a24b)}
+  .cover-事件{background:linear-gradient(135deg,#dbe7f4,#a9c4e0);color:#3b5f8a}
+  .cover-角色包{background:linear-gradient(135deg,#eadcf4,#c5a4de);color:#6d3f96}
+  .cover-材料本{background:linear-gradient(135deg,#ddf0de,#a8d4ab);color:#3d7a42}
+  .cover-扩展{background:linear-gradient(135deg,#f4e6d2,#d9b98a);color:#8a5a2a}
+  .avatar{width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:-5px;margin-right:6px;border:1px solid var(--line);display:inline-block}
+  .tag-pick{background:var(--accent-soft);border-radius:20px;padding:4px 12px;font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏰 伊瑟利亚创意工坊</h1>
+  <p>Git 静态托管直连版 · 为伊瑟利亚大陆加载由玩家创作的事件、角色、材料本与扩展包</p>
+  <button id="close-workshop" title="关闭工坊并返回酒馆">✕ 关闭工坊</button>
+  <nav>
+    <button data-view="browse" class="active">浏览内容</button>
+    <button data-view="submit">投稿打包</button>
+    <button data-view="installed">我的已装</button>
+  </nav>
+</header>
+
+<main>
+  <!-- 浏览 -->
+  <section id="view-browse" class="active">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <p class="muted">在下方找到喜欢的内容包，点击「安装」即可装进当前角色卡（可随时卸载/更新）。</p>
+      <button id="btn-refresh-list" class="btn secondary" style="padding:5px 12px;font-size:12.5px">🔄 刷新清单</button>
+    </div>
+    <div id="project-list" class="grid"><div class="loading">正在从 GitHub CDN 加载内容列表…</div></div>
+  </section>
+
+  <!-- 投稿打包 -->
+  <section id="view-submit">
+    <p class="muted">纯 Git 托管模式下，填写下方内容即可本地生成标准 <code>project.json</code>，并通过 GitHub Issue 一键提交上架申请。</p>
+    <form class="form" id="submit-form">
+      <div class="row2">
+        <div><label>内容包名称 *</label><input id="f-name" placeholder="例如：晨曦之环小事件" maxlength="60" required></div>
+        <div><label>作者署名 *</label><input id="f-author" placeholder="你的名字 / 昵称" maxlength="30" required></div>
+      </div>
+      <div>
+        <label>一句话简介</label>
+        <input id="f-desc" placeholder="这个内容包讲什么、包含什么玩法" maxlength="200">
+      </div>
+      <div class="row2">
+        <div><label>封面图 URL（可选）</label><input id="f-cover" placeholder="https://… 内容包封面图，留空则用默认封面" maxlength="500"></div>
+        <div><label>作者头像 URL（可选）</label><input id="f-avatar" placeholder="https://… 圆形小头像，留空则显示首字" maxlength="500"></div>
+      </div>
+      <div>
+        <label>分类标签 *</label>
+        <div id="f-tags" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+          <label class="tag-pick"><input type="checkbox" value="事件" checked> 事件</label>
+          <label class="tag-pick"><input type="checkbox" value="角色包"> 角色包</label>
+          <label class="tag-pick"><input type="checkbox" value="材料本"> 材料本</label>
+          <label class="tag-pick"><input type="checkbox" value="扩展"> 扩展</label>
+        </div>
+      </div>
+      <div>
+        <label>内容包 JSON（project.json 的全部内容）*</label>
+        <textarea id="f-content" placeholder='{"name":"…","version":"1.0.0","tags":["事件"],"worldbookEntries":[…],"regexEntries":[…]}' required></textarea>
+        <p class="hint">格式参考仓库中的 content-packs/demo-hearth/project.json。</p>
+      </div>
+      <div class="btns">
+        <button type="submit" class="btn" style="font-size:14.5px">📥 校验并下载 project.json</button>
+        <button type="button" id="btn-github-issue" class="btn secondary" style="font-size:14.5px">🚀 前往 GitHub Issues 投稿</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- 已安装 -->
+  <section id="view-installed">
+    <p class="muted">当前角色卡已安装的内容包（由创意工坊脚本管理）。</p>
+    <div id="installed-list" class="grid"><div class="loading">正在读取已安装内容…</div></div>
+  </section>
+</main>
+
+<footer>
+  <span>伊瑟利亚创意工坊 · 纯 GitHub / jsDelivr 静态托管（无后端永不 1101）</span>
+  <a href="https://github.com/ayunsama/iseria-workshop" target="_blank" rel="noopener">GitHub 仓库 →</a>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  var NAMESPACE = 'iseria-workshop-bridge';
+  var REPO = 'ayunsama/iseria-workshop';
+  var MANIFEST_MIRRORS = [
+    'https://cdn.jsdelivr.net/gh/' + REPO + '@main/projects.json',
+    'https://fastly.jsdelivr.net/gh/' + REPO + '@main/projects.json',
+    'https://raw.githubusercontent.com/' + REPO + '/main/projects.json'
+  ];
+  try {
+    if (location && location.protocol && /^https?:$/.test(location.protocol) && location.origin !== 'null') {
+      MANIFEST_MIRRORS.unshift('./projects.json');
+    }
+  } catch (e) {}
+
+  var $ = function (sel) { return document.querySelector(sel); };
+  var $$ = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
+
+  var closeBtn = $('#close-workshop');
+  if (closeBtn) {
+    closeBtn.onclick = function () {
+      try { window.parent.postMessage({ namespace: NAMESPACE, type: 'close' }, '*'); } catch (e) {}
+    };
+  }
+
+  function toast(msg, isErr) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.className = isErr ? 'show err' : 'show';
+    clearTimeout(t._timer);
+    t._timer = setTimeout(function () { t.className = ''; }, 2800);
+  }
+
+  function bridgeRequest(type, data, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      var requestId = 'r' + Date.now() + Math.random().toString(16).slice(2, 8);
+      var timer = setTimeout(function () {
+        window.removeEventListener('message', onMsg);
+        reject(new Error('桥接超时：宿主脚本未响应（请在游戏内打开工坊）'));
+      }, timeoutMs || 8000);
+      function onMsg(ev) {
+        var d = ev.data;
+        if (!d || d.namespace !== NAMESPACE || d.requestId !== requestId) return;
+        clearTimeout(timer);
+        window.removeEventListener('message', onMsg);
+        if (d.type === 'bridge:response') {
+          if (d.data && d.data.ok === false) reject(new Error(d.data.error || '宿主脚本返回失败'));
+          else resolve(d.data);
+        } else if (d.type === 'bridge:error') {
+          reject(new Error((d.data && d.data.error) || '宿主脚本错误'));
+        }
+      }
+      window.addEventListener('message', onMsg);
+      window.parent.postMessage({ namespace: NAMESPACE, type: type, requestId: requestId, data: data || {} }, '*');
+    });
+  }
+
+  function hostAvailable() {
+    try { return window.parent && window.parent !== window; } catch (e) { return false; }
+  }
+
+  function packDownloadUrl(p) {
+    if (p.downloadUrl) return p.downloadUrl;
+    return 'https://cdn.jsdelivr.net/gh/' + REPO + '@main/content-packs/' + encodeURIComponent(p.id) + '/project.json';
+  }
+
+  var installedMap = {};
+  var projects = [];
+
+  async function loadInstalled() {
+    if (!hostAvailable()) { installedMap = {}; return; }
+    try {
+      var data = await bridgeRequest('list-installed-projects');
+      installedMap = {};
+      (data.installedProjects || []).forEach(function (p) { installedMap[p.projectId] = p; });
+    } catch (e) { installedMap = {}; }
+  }
+
+  async function fetchProjects() {
+    for (var i = 0; i < MANIFEST_MIRRORS.length; i++) {
+      try {
+        var r = await fetch(MANIFEST_MIRRORS[i] + '?t=' + Date.now(), { cache: 'no-store' });
+        if (!r.ok) continue;
+        var j = await r.json();
+        if (j && Array.isArray(j.projects)) {
+          projects = j.projects;
+          return;
+        }
+      } catch (e) {}
+    }
+    projects = [];
+  }
+
+  function renderProjects() {
+    var box = $('#project-list');
+    if (!projects.length) {
+      box.innerHTML = '<div class="empty">暂未拉取到内容列表，请点击「刷新清单」重试。</div>';
+      return;
+    }
+    box.innerHTML = '';
+    projects.forEach(function (p) {
+      var installed = installedMap[p.id];
+      var card = document.createElement('div');
+      card.className = 'card';
+
+      var cover = document.createElement('div');
+      cover.className = 'cover';
+      var cat = (p.tags && p.tags[0]) || '扩展';
+      if (p.coverImage) {
+        cover.style.backgroundImage = "url('" + String(p.coverImage).replace(/'/g, "%27") + "')";
+      } else {
+        cover.className = 'cover cover-' + cat;
+        cover.textContent = cat === '事件' ? '📜' : cat === '角色包' ? '👤' : cat === '材料本' ? '📦' : '🧩';
+      }
+
+      var h3 = document.createElement('h3');
+      h3.textContent = p.name;
+
+      var tags = document.createElement('div');
+      tags.className = 'tags';
+      (p.tags || []).forEach(function (t) {
+        var s = document.createElement('span'); s.className = 'tag'; s.textContent = t; tags.appendChild(s);
+      });
+
+      var meta = document.createElement('div');
+      meta.className = 'meta';
+      if (p.authorAvatar) {
+        var av = document.createElement('img');
+        av.className = 'avatar'; av.src = p.authorAvatar; av.alt = '头像';
+        av.onerror = function () { this.style.display = 'none'; };
+        meta.appendChild(av);
+      }
+      var metaSpan = document.createElement('span');
+      metaSpan.textContent = 'v' + p.version + ' · ' + (p.authorName || '匿名') + ' · ' + (p.worldbookCount || 0) + ' 条世界书 · ' + (p.regexCount || 0) + ' 正则';
+      meta.appendChild(metaSpan);
+
+      var desc = document.createElement('div');
+      desc.className = 'desc';
+      desc.textContent = p.description || '（无简介）';
+
+      var btns = document.createElement('div');
+      btns.className = 'btns';
+
+      if (installed) {
+        var up = document.createElement('button');
+        up.className = 'btn secondary';
+        up.textContent = '已安装 v' + installed.version;
+        up.disabled = true;
+        if (installed.version !== p.version) {
+          up.textContent = '可更新 v' + p.version;
+          up.disabled = false;
+          up.className = 'btn ok';
+          up.onclick = function () { updateProject(p); };
+        }
+        var un = document.createElement('button');
+        un.className = 'btn danger';
+        un.textContent = '卸载';
+        un.onclick = function () { uninstallProject(p); };
+        btns.appendChild(up);
+        btns.appendChild(un);
+      } else {
+        var ins = document.createElement('button');
+        ins.className = 'btn';
+        ins.textContent = '安装';
+        ins.onclick = function () { installProject(p); };
+        btns.appendChild(ins);
+      }
+
+      if (!hostAvailable()) {
+        var dl = document.createElement('a');
+        dl.className = 'btn secondary';
+        dl.href = packDownloadUrl(p);
+        dl.target = '_blank';
+        dl.rel = 'noopener';
+        dl.textContent = '⬇ 下载 JSON';
+        btns.appendChild(dl);
+      }
+
+      card.appendChild(cover); card.appendChild(h3); card.appendChild(tags);
+      card.appendChild(meta); card.appendChild(desc); card.appendChild(btns);
+      box.appendChild(card);
+    });
+  }
+
+  async function refresh() {
+    await Promise.all([loadInstalled(), fetchProjects()]);
+    renderProjects();
+    renderInstalled();
+  }
+
+  function renderInstalled() {
+    var box = $('#installed-list');
+    var list = Object.keys(installedMap).map(function (k) { return installedMap[k]; });
+    if (!hostAvailable()) {
+      box.innerHTML = '<div class="empty">未检测到酒馆宿主：请从游戏内的「伊瑟利亚创意工坊」按钮打开本页面。</div>';
+      return;
+    }
+    if (!list.length) {
+      box.innerHTML = '<div class="empty">还没有安装任何内容包。去「浏览内容」挑一个吧！</div>';
+      return;
+    }
+    box.innerHTML = '';
+    list.forEach(function (p) {
+      var row = document.createElement('div');
+      row.className = 'card';
+      var h3 = document.createElement('h3'); h3.textContent = p.nameDisplay || p.name;
+      var meta = document.createElement('div'); meta.className = 'meta';
+      meta.textContent = 'v' + p.version + ' · ' + p.entriesCount + ' 条世界书 · ' + (p.regexCount || 0) + ' 个正则';
+      var btns = document.createElement('div'); btns.className = 'btns';
+      var un = document.createElement('button'); un.className = 'btn danger'; un.textContent = '卸载';
+      un.onclick = function () { uninstallProject(p); };
+      btns.appendChild(un);
+      row.appendChild(h3); row.appendChild(meta); row.appendChild(btns);
+      box.appendChild(row);
+    });
+  }
+
+  async function installProject(p) {
+    if (!hostAvailable()) { toast('请在游戏内打开工坊进行一键安装', true); return; }
+    toast('正在下载并安装「' + p.name + '」…');
+    try {
+      await bridgeRequest('install-project', {
+        projectId: p.id,
+        downloadUrl: packDownloadUrl(p),
+        name: p.name, version: p.version, tags: p.tags
+      }, 30000);
+      toast('✅ 安装成功！');
+      await loadInstalled(); renderProjects(); renderInstalled();
+    } catch (e) { toast('安装失败：' + e.message, true); }
+  }
+
+  async function uninstallProject(p) {
+    if (!hostAvailable()) { toast('请在游戏内打开工坊进行卸载', true); return; }
+    if (!window.confirm('确定卸载「' + (p.nameDisplay || p.name) + '」吗？')) return;
+    try {
+      await bridgeRequest('uninstall-project', { projectId: p.projectId || p.id }, 15000);
+      toast('已卸载');
+      await loadInstalled(); renderProjects(); renderInstalled();
+    } catch (e) { toast('卸载失败：' + e.message, true); }
+  }
+
+  async function updateProject(p) {
+    if (!hostAvailable()) { toast('请在游戏内打开工坊进行更新', true); return; }
+    toast('正在更新「' + p.name + '」…');
+    try {
+      await bridgeRequest('confirm-project-update', {
+        projectId: p.id,
+        downloadUrl: packDownloadUrl(p),
+        name: p.name, version: p.version, tags: p.tags
+      }, 30000);
+      toast('✅ 更新成功！');
+      await loadInstalled(); renderProjects(); renderInstalled();
+    } catch (e) { toast('更新失败：' + e.message, true); }
+  }
+
+  function selectedTags() {
+    return $$('#f-tags input:checked').map(function (i) { return i.value; });
+  }
+
+  $('#submit-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var tags = selectedTags();
+    if (!tags.length) { toast('请至少选择一个分类标签', true); return; }
+    var parsed;
+    try {
+      parsed = JSON.parse($('#f-content').value.trim());
+    } catch (e) {
+      toast('内容包 JSON 语法有误：' + e.message, true);
+      return;
+    }
+    parsed.name = parsed.name || $('#f-name').value.trim();
+    parsed.tags = parsed.tags && parsed.tags.length ? parsed.tags : tags;
+    parsed.description = parsed.description || $('#f-desc').value.trim();
+    var blob = new Blob([JSON.stringify(parsed, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'project.json';
+    a.click();
+    toast('✅ 已校验并下载 project.json，可前往 GitHub Issues 附件提交');
+  });
+
+  $('#btn-github-issue').addEventListener('click', function () {
+    var name = ($('#f-name').value || '新扩展包').trim();
+    var author = ($('#f-author').value || '匿名作者').trim();
+    var desc = ($('#f-desc').value || '').trim();
+    var body = '### 扩展包信息\n- **名称**：' + name + '\n- **作者**：' + author + '\n- **简介**：' + desc + '\n\n请将导出的 `project.json` 拖入此处附件，审核合入 `content-packs/` 后即全网可见。';
+    var url = 'https://github.com/' + REPO + '/issues/new?title=' + encodeURIComponent('[投稿] ' + name) + '&body=' + encodeURIComponent(body);
+    window.open(url, '_blank', 'noopener');
+  });
+
+  $('#btn-refresh-list').addEventListener('click', function () {
+    toast('正在刷新清单…');
+    refresh();
+  });
+
+  $$('nav button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      $$('nav button').forEach(function (x) { x.classList.remove('active'); });
+      b.classList.add('active');
+      $$('main section').forEach(function (s) { s.classList.remove('active'); });
+      $('#view-' + b.dataset.view).classList.add('active');
+      if (b.dataset.view === 'browse') refresh();
+      if (b.dataset.view === 'installed') renderInstalled();
+    });
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>

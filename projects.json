@@ -1,0 +1,20 @@
+{
+  "version": "2.0.0",
+  "updatedAt": "2026-12-11",
+  "projects": [
+    {
+      "id": "demo-hearth",
+      "name": "示例·篝火夜谈",
+      "version": "1.0.0",
+      "authorName": "伊瑟利亚工坊",
+      "authorAvatar": "",
+      "coverImage": "",
+      "tags": ["事件"],
+      "description": "【安装验证用示例包】夜幕降临时的一小段篝火夜谈：角色与旅伴在营火旁分享秘密，玩家可选择倾听或回应。安装后可通过本包的 BGM 指令正则测试播放器渲染。",
+      "worldbookCount": 3,
+      "regexCount": 1,
+      "downloadsCount": "Git 镜像直连",
+      "downloadUrl": "https://cdn.jsdelivr.net/gh/ayunsama/iseria-workshop@main/content-packs/demo-hearth/project.json"
+    }
+  ]
+}

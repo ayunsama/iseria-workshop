@@ -22,7 +22,13 @@
   'use strict';
 
   var NS = 'iseria-workshop-bridge';
-  var WORKER_URL = 'https://iseria-workshop.1020803065.workers.dev'; // ← 已部署地址（2026-09-08）
+  var REPO = 'ayunsama/iseria-workshop';
+  var WORKSHOP_HTML_MIRRORS = [
+    'https://cdn.jsdelivr.net/gh/' + REPO + '@main/index.html',
+    'https://fastly.jsdelivr.net/gh/' + REPO + '@main/index.html',
+    'https://raw.githubusercontent.com/' + REPO + '/main/index.html'
+  ];
+  var HTML_CACHE_KEY = 'iseria_workshop_html_v2';
   var REGEX_ID_PREFIX = 'iseria_workshop:';
   var CACHE_KEY = 'iseria_workshop_cache';
   var AGREEMENT_KEY = 'iseria_workshop_agreement_accepted';
@@ -523,10 +529,39 @@
       '<!doctype html><html><head><meta charset="utf-8"><style>' +
       'html,body{margin:0;height:100%;display:flex;align-items:center;justify-content:center;' +
       'background:#f4f1ea;font-family:sans-serif;color:#6b7280;font-size:14px}' +
-      '</style></head><body><div>正在连接「伊瑟利亚创意工坊」…</div>' +
-      '<script>window.addEventListener("load",function(){location.replace(' + JSON.stringify(workerUrl() + '/') + ');});<\/script>' +
-      '</body></html>'
+      '</style></head><body><div>正在从 GitHub CDN 加载「伊瑟利亚创意工坊」…</div></body></html>'
     );
+  }
+
+  async function fetchWorkshopHtml() {
+    var cached = '';
+    try { cached = localStorage.getItem(HTML_CACHE_KEY) || ''; } catch (e) {}
+    for (var i = 0; i < WORKSHOP_HTML_MIRRORS.length; i++) {
+      try {
+        var r = await fetch(WORKSHOP_HTML_MIRRORS[i] + '?t=' + Date.now(), { cache: 'no-store' });
+        if (!r.ok) continue;
+        var html = await r.text();
+        if (html && html.indexOf('iseria-workshop-bridge') >= 0) {
+          try { localStorage.setItem(HTML_CACHE_KEY, html); } catch (e) {}
+          return html;
+        }
+      } catch (e) {}
+    }
+    if (cached && cached.indexOf('iseria-workshop-bridge') >= 0) return cached;
+    return '<!doctype html><html><body style="font-family:sans-serif;padding:40px;background:#f4f1ea;color:#7a2a22;"><h3>创意工坊加载失败</h3><p>无法连接 GitHub / jsDelivr 镜像，请检查网络或代理后重试。</p></body></html>';
+  }
+
+  async function mountWorkshopPage() {
+    var html = await fetchWorkshopHtml();
+    if (!iframe || !overlay) return;
+    try {
+      var fr = DOC.createElement('iframe');
+      fr.style.cssText = iframe.style.cssText;
+      fr.srcdoc = html;
+      fr.addEventListener('load', installBridgeListener);
+      overlay.replaceChild(fr, iframe);
+      iframe = fr;
+    } catch (e) { warn('挂载工坊页面失败', e); }
   }
 
   function disclaimerSrcdoc() {
@@ -587,10 +622,9 @@
     // ESC 关闭（焦点位于父页面时生效；iframe 内由前端页面自行监听并 postMessage）
     try { MSG_TARGET.addEventListener('keydown', onEscClose); } catch (e) {}
     (DOC.body || document.body).appendChild(overlay);
+    overlay = frame ? overlay : overlay;
     iframe = frame;
-    origin = (function () {
-      try { return new URL(workerUrl()).origin; } catch (e) { return workerUrl(); }
-    })();
+    origin = '*';
   }
 
   function onEscClose(ev) {
@@ -640,7 +674,7 @@
     if (ev.source !== (iframe && iframe.contentWindow)) return;
     MSG_TARGET.removeEventListener('message', handleAgreement);
     try { localStorage.setItem(AGREEMENT_KEY, 'true'); } catch (e) {}
-    navigateIframe(workerUrl() + '/');
+    mountWorkshopPage();
   }
 
   function openWorkshop() {
@@ -656,7 +690,7 @@
     }
 
     buildOverlay();
-    iframe.addEventListener('load', installBridgeListener);
+    mountWorkshopPage();
   }
 
   function onBridgeMessage(ev) {
@@ -665,9 +699,9 @@
     var type = d.type;
     // 关闭指令无安全风险，优先处理（避免因 iframe source/origin 时序问题导致页面内按钮关不掉）
     if (type === 'close') { closeOverlay(); return; }
-    // 安全校验：来源必须是我们的 iframe，且 origin 与工坊一致
+    // 安全校验：来源必须是我们的 iframe（srcdoc 模式下 origin 可能为父页或 'null'）
     if (ev.source !== (iframe && iframe.contentWindow)) return;
-    if (origin && ev.origin !== origin) { warn('拒绝来自', ev.origin, '的消息'); return; }
+    if (origin && origin !== '*' && ev.origin !== origin) { warn('拒绝来自', ev.origin, '的消息'); return; }
 
     var requestId = d.requestId;
     var data = d.data || {};
