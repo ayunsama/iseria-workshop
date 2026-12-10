@@ -335,6 +335,18 @@
 
   <!-- 投稿打包 -->
   <section id="view-submit">
+    <div class="card" style="margin-bottom:14px;background:linear-gradient(135deg,#fffaf0,#f6ead2);border-color:#d4ba8b;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div>
+          <h3 style="font-size:15.5px;color:#3e2912;margin-bottom:4px;">🤖 用你自己的 AI Agent 写扩展包 · 官方创作 Skill</h3>
+          <p class="muted" style="margin:0;">下载标准 <code>SKILL.md</code> 丢给 Claude / Gemini / Cursor / Antigravity，让它按伊瑟利亚 3.9 规范自动写出可直接上架的 <code>project.json</code> 并指导投递。</p>
+        </div>
+        <div class="btns" style="margin:0;">
+          <button type="button" id="btn-dl-skill" class="btn">📥 下载 SKILL.md</button>
+          <button type="button" id="btn-preview-skill" class="btn secondary">📖 在线预览 / 复制</button>
+        </div>
+      </div>
+    </div>
     <p class="muted">纯 Git 托管模式：填写表单并校验 JSON，即可本地导出标准 <code>project.json</code>，通过 GitHub Issues 提交上架。</p>
     <form class="form" id="submit-form">
       <div class="row2">
@@ -915,6 +927,82 @@
   $('#btn-refresh-list').addEventListener('click', function () {
     toast('正在刷新清单…');
     refresh();
+  });
+
+  /* Skill 文档下载与在线预览 */
+  var SKILL_MIRRORS = [
+    'https://cdn.jsdelivr.net/gh/' + REPO + '@main/skills/iseria-workshop-author/SKILL.md',
+    'https://fastly.jsdelivr.net/gh/' + REPO + '@main/skills/iseria-workshop-author/SKILL.md',
+    'https://raw.githubusercontent.com/' + REPO + '/main/skills/iseria-workshop-author/SKILL.md'
+  ];
+  try {
+    if (location && location.protocol && /^https?:$/.test(location.protocol) && location.origin !== 'null') {
+      SKILL_MIRRORS.unshift('./skills/iseria-workshop-author/SKILL.md');
+    }
+  } catch (e) {}
+
+  async function fetchSkillMarkdown() {
+    for (var i = 0; i < SKILL_MIRRORS.length; i++) {
+      try {
+        var r = await fetch(SKILL_MIRRORS[i] + '?t=' + Date.now(), { cache: 'no-store' });
+        if (r.ok) {
+          var txt = await r.text();
+          if (txt && txt.indexOf('iseria-workshop-author') >= 0) return txt;
+        }
+      } catch (e) {}
+    }
+    throw new Error('拉取 SKILL.md 失败，请检查网络连接');
+  }
+
+  $('#btn-dl-skill').addEventListener('click', async function () {
+    var btn = this;
+    btn.disabled = true;
+    try {
+      var md = await fetchSkillMarkdown();
+      var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'SKILL.md';
+      a.click();
+      toast('✅ 已下载 SKILL.md，可直接交给你的 AI Agent 使用');
+    } catch (e) {
+      toast(e.message, true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('#btn-preview-skill').addEventListener('click', async function () {
+    var mask = $('#detail-mask');
+    $('#dm-title').textContent = '🤖 伊瑟利亚创意工坊创作指南（SKILL.md）';
+    var bd = $('#dm-body');
+    var ft = $('#dm-foot');
+    bd.innerHTML = '<div class="muted">正在从 GitHub CDN 加载 SKILL.md…</div>';
+    ft.innerHTML = '';
+    mask.classList.add('open');
+    try {
+      var md = await fetchSkillMarkdown();
+      bd.innerHTML = '<pre style="white-space:pre-wrap;word-break:break-word;background:#faf4e8;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12.5px;line-height:1.55;font-family:ui-monospace,Consolas,monospace;color:#2b1f12;">' + esc(md) + '</pre>';
+      var bCopy = document.createElement('button');
+      bCopy.className = 'btn';
+      bCopy.textContent = '📋 复制全文发给 AI';
+      bCopy.onclick = async function () {
+        try {
+          await navigator.clipboard.writeText(md);
+          toast('✅ 已复制 SKILL.md 全文到剪贴板');
+        } catch (err) {
+          toast('复制失败，请手动全选或直接下载 SKILL.md', true);
+        }
+      };
+      var bDl = document.createElement('button');
+      bDl.className = 'btn secondary';
+      bDl.textContent = '📥 下载 SKILL.md';
+      bDl.onclick = function () { $('#btn-dl-skill').click(); };
+      ft.appendChild(bCopy);
+      ft.appendChild(bDl);
+    } catch (e) {
+      bd.innerHTML = '<div style="color:var(--err)">加载失败：' + esc(e.message) + '</div>';
+    }
   });
 
   $$('nav button').forEach(function (b) {
